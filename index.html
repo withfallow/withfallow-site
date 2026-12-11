@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fallow</title>
+<meta name="description" content="Fallow is a breakup recovery app. Get over your ex in 90 days: a no-contact tracker that grows a garden, a pause for the urge to text, guided journals, and a companion that answers at 2am.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="img/sky-bright.webp">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: photographed sky in a rounded frame; cream statement sections; a sticky phone that changes as you read; download badges everywhere a decision is made. */
+:root{
+  --page:#F1EDE6; --ground:#FFF9EE; --surface:#FFFFFF; --sand:#F3ECDD; --line:#E9DFCB;
+  --ink:#151B4D; --ink-soft:#4A4F73; --ink-mute:#565B80;
+  --blush:#FFD9D4; --coral:#F58E7A; --ember:#C94F12; --ember-deep:#A94010; --flame:#E8651F;
+  --sky:#D9E9F7; --sage:#D5E2D3; --butter:#FBE3A8; --butter-ink:#6B4A00; --mint:#2A7A64; --mint-ink:#1F6B57;
+  --display:"Outfit",system-ui,sans-serif; --body:"DM Sans",system-ui,sans-serif;
+  --r-frame:28px; --r-card:24px; --r-pill:999px;
+  --sh-rest:0 8px 22px rgba(21,27,77,.07); --sh-lift:0 24px 50px rgba(21,27,77,.16); --sh-ember:0 10px 22px rgba(201,79,18,.28);
+  --t:200ms cubic-bezier(.2,.7,.2,1); --max:1120px; --gap:12px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.03em;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--ember);outline-offset:3px;border-radius:8px}
+.wrap{width:min(var(--max),100% - 48px);margin-inline:auto}
+.h2{font-size:clamp(34px,4.6vw,58px);line-height:1.02;font-weight:700}
+.lead{font-size:clamp(17px,1.35vw,19px);line-height:1.5;color:var(--ink-soft);max-width:46ch}
+.band{background:var(--surface);border-radius:var(--r-frame);margin:var(--gap);padding:clamp(64px,8vw,104px) 0}
+.band.cream{background:var(--ground)}
+.band.sand{background:var(--sand)}
+.head{display:grid;gap:16px;max-width:720px}
+.head.center{margin-inline:auto;text-align:center;justify-items:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* buttons + store badges */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 22px;border-radius:var(--r-pill);font-family:var(--display);font-size:16px;font-weight:700;text-decoration:none;transition:transform var(--t),box-shadow var(--t),background var(--t);white-space:nowrap}
+.btn:active{transform:translateY(1px) scale(.985)}
+.btn-ember{background:var(--ember);color:#fff;box-shadow:var(--sh-ember)}
+.btn-ember:hover{background:var(--ember-deep);transform:translateY(-1px)}
+.btn-ink{background:var(--ink);color:#fff}
+.btn-ink:hover{background:#0E1340;transform:translateY(-1px)}
+.btn-glass{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.btn-glass:hover{background:rgba(255,255,255,.3)}
+.stores{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.store{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 18px 0 14px;border-radius:14px;background:#0B0B0F;color:#fff;text-decoration:none;text-align:left;line-height:1.05;transition:transform var(--t),box-shadow var(--t);box-shadow:0 10px 26px rgba(21,27,77,.22)}
+.store:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(21,27,77,.3)}
+.store svg{flex:none}
+.store small{display:block;font-size:10px;font-weight:500;letter-spacing:.02em;opacity:.9}
+.store b{display:block;font-family:var(--display);font-size:19px;font-weight:600;letter-spacing:-.01em}
+.store.light{background:#fff;color:var(--ink);box-shadow:var(--sh-rest)}
+
+/* nav */
+.nav{position:fixed;top:20px;left:0;right:0;z-index:50;display:flex;justify-content:center;padding:0 20px;pointer-events:none}
+.nav-pill{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;width:min(1080px,100%);height:60px;padding:0 8px 0 20px;border-radius:var(--r-pill);background:rgba(255,255,255,.55);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(255,255,255,.65);box-shadow:0 10px 30px rgba(21,27,77,.10);transition:background var(--t)}
+.nav.scrolled .nav-pill{background:rgba(255,255,255,.88)}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.02em}
+.brand .mark{width:32px;height:32px;border-radius:10px;background:var(--ember);display:grid;place-items:center;flex:none}
+.links{display:flex;gap:2px;list-style:none;margin:0;padding:0}
+.links a{display:inline-flex;align-items:center;height:38px;padding:0 13px;border-radius:var(--r-pill);text-decoration:none;font-weight:600;font-size:14.5px;color:var(--ink);opacity:.85;transition:background var(--t),opacity var(--t)}
+.links a:hover{background:rgba(21,27,77,.07);opacity:1}
+.nav .btn{height:44px;padding:0 18px;font-size:15px}
+@media (max-width:860px){.links{display:none}.nav{top:12px;padding:0 12px}}
+
+/* frames */
+.frame{position:relative;margin:var(--gap);border-radius:var(--r-frame);overflow:hidden;isolation:isolate}
+.frame .bg{position:absolute;inset:0;background-size:cover;background-position:center;transform:scale(1.06);will-change:transform;z-index:-1}
+
+/* hero */
+.hero{height:calc(100svh - 24px);min-height:700px;max-height:1040px;display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;padding:clamp(120px,17vh,180px) 24px 0}
+.hero .bg{background-image:url(img/sky-bright.webp)}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:40%;background:linear-gradient(180deg,rgba(21,27,77,0),rgba(21,27,77,.22));z-index:-1;pointer-events:none}
+.hero .pre{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 8px;border-radius:999px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(10px);font-size:13.5px;font-weight:600;animation:hero-in 1s both}
+.hero .pre i{width:20px;height:20px;border-radius:50%;background:var(--ember);display:grid;place-items:center}
+.hero h1{margin-top:18px;font-size:clamp(42px,6.6vw,92px);line-height:.95;font-weight:700;letter-spacing:-.04em;text-shadow:0 6px 40px rgba(21,27,77,.2);max-width:14ch;animation:hero-in 1.1s .05s both}
+.hero p{margin-top:18px;font-size:clamp(17px,1.45vw,20px);line-height:1.45;max-width:50ch;color:rgba(255,255,255,.94);text-shadow:0 2px 20px rgba(21,27,77,.2);animation:hero-in 1.1s .15s both}
+.hero .stores{margin-top:28px;animation:hero-in 1.1s .25s both}
+.hero .fine{margin-top:14px;font-size:14px;font-weight:600;color:rgba(255,255,255,.9);animation:hero-in 1.1s .3s both}
+@keyframes hero-in{from{filter:blur(12px);transform:translateY(20px);opacity:.5}to{filter:blur(0);transform:none;opacity:1}}
+.hero-devices{position:absolute;left:50%;top:max(76%,calc(100% - 250px));transform:translateX(-50%);width:min(700px,96vw);height:800px;pointer-events:none;z-index:1}
+.hero-devices .device{position:absolute;top:0;animation:rise 1.3s cubic-bezier(.2,.8,.2,1) both}
+.hero-devices .d1{left:9%;--w:clamp(210px,29vw,310px);transform:rotate(-8deg);animation-delay:.2s;z-index:2}
+.hero-devices .d2{right:9%;--w:clamp(210px,29vw,310px);transform:rotate(7deg) translateY(44px);animation-delay:.32s;z-index:1}
+@keyframes rise{from{translate:0 80px;filter:blur(6px)}to{translate:0 0;filter:blur(0)}}
+@media (max-width:760px){.hero{padding-top:104px;min-height:640px}.hero-devices{top:max(70%,calc(100% - 200px))}.hero-devices .d1{left:-4%}.hero-devices .d2{right:-4%}}
+
+/* device */
+.device{width:var(--w,320px);aspect-ratio:390/844;position:relative;border-radius:calc(var(--w,320px)*.165);padding:calc(var(--w,320px)*.034);background:linear-gradient(160deg,#3b3b40,#17171a 40%,#2a2a2e);box-shadow:0 40px 90px rgba(21,27,77,.35),0 0 0 1px rgba(255,255,255,.08) inset,0 2px 0 rgba(255,255,255,.25) inset}
+.device::before{content:"";position:absolute;left:50%;top:calc(var(--w,320px)*.055);transform:translateX(-50%);width:calc(var(--w,320px)*.27);height:calc(var(--w,320px)*.082);border-radius:999px;background:#0b0b0d;z-index:3}
+.device img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:calc(var(--w,320px)*.135);background:var(--ground)}
+
+/* what it is: 4 tiles */
+.what{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:40px}
+.what div{background:var(--ground);border-radius:20px;padding:20px 20px 22px;display:grid;gap:8px;align-content:start}
+.what i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--ember);background:#fff;box-shadow:var(--sh-rest)}
+.what b{font-family:var(--display);font-size:18px;font-weight:700;letter-spacing:-.01em}
+.what span{font-size:14.5px;color:var(--ink-soft)}
+@media (max-width:900px){.what{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.what{grid-template-columns:1fr}}
+
+/* statements (pinned) */
+.state{position:relative;height:320vh;margin:var(--gap);border-radius:var(--r-frame);background:var(--ground);overflow:clip}
+.state .pin{position:sticky;top:0;height:100svh;display:grid;place-items:center;text-align:center;padding:0 24px;overflow:hidden}
+.state .glow{position:absolute;width:70vmin;height:70vmin;border-radius:50%;background:radial-gradient(circle,var(--blush) 0%,rgba(255,217,212,.6) 40%,rgba(255,217,212,0) 70%);left:50%;top:60%;transform:translate(-50%,-50%);filter:blur(10px);pointer-events:none}
+.state .woman{position:absolute;left:50%;bottom:-2%;transform:translateX(-50%);width:clamp(220px,30vmin,340px);opacity:.95;pointer-events:none}
+.state .st{position:absolute;max-width:22ch;font-family:var(--display);font-weight:600;font-size:clamp(28px,4.2vw,56px);line-height:1.1;letter-spacing:-.03em;opacity:0;filter:blur(10px);transform:translateY(18px);transition:opacity 700ms,filter 700ms,transform 700ms;padding-bottom:24vmin}
+.state .st.on{opacity:1;filter:blur(0);transform:none}
+.state .st em{font-style:normal;color:var(--ember)}
+.state .dots{position:absolute;right:28px;top:50%;transform:translateY(-50%);display:grid;gap:8px}
+.state .dots i{width:6px;height:6px;border-radius:50%;background:rgba(21,27,77,.18);transition:height var(--t),background var(--t)}
+.state .dots i.on{height:22px;background:var(--ember)}
+
+/* attachment */
+.styles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:36px}
+.style{border-radius:var(--r-card);padding:24px;display:grid;gap:10px;align-content:start;min-height:230px;position:relative;transition:transform 400ms cubic-bezier(.2,.8,.2,1),box-shadow 400ms}
+.style:hover{transform:translateY(-4px);box-shadow:var(--sh-lift)}
+.style .n{font-family:var(--display);font-size:13px;font-weight:700;color:var(--ink-mute)}
+.style h3{font-size:24px;font-weight:700}
+.style p{font-size:15px;color:var(--ink-soft)}
+.style.sky{background:var(--sky)}.style.blush{background:var(--blush)}.style.sage{background:var(--sage)}.style.butter{background:var(--butter)}
+.style.butter p,.style.butter .n{color:var(--butter-ink)}
+@media (max-width:900px){.styles{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.styles{grid-template-columns:1fr}}
+
+/* quiz */
+.quiz{margin-top:40px;background:var(--ink);color:#fff;border-radius:var(--r-frame);padding:clamp(24px,4vw,44px);display:grid;grid-template-columns:1fr 1.3fr;gap:clamp(24px,4vw,56px);align-items:center;position:relative;overflow:hidden}
+.quiz .art{position:absolute;right:-30px;bottom:-40px;width:300px;opacity:.14;pointer-events:none}
+.quiz h3{font-size:clamp(26px,3vw,40px);font-weight:700;line-height:1.05}
+.quiz .sub{color:#C9CCE0;margin-top:12px;font-size:16px}
+.quiz .prog{display:flex;gap:6px;margin-top:22px}
+.quiz .prog i{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.14);transition:background var(--t)}
+.quiz .prog i.on{background:var(--flame)}
+.qbox{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:22px;min-height:300px;display:grid;align-content:start;gap:14px}
+.qbox .q{font-family:var(--display);font-size:clamp(19px,1.8vw,23px);font-weight:600;line-height:1.25}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);text-align:left;font-size:15.5px;line-height:1.3;transition:background 150ms,border-color 150ms,transform 150ms}
+.opt:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
+.opt:active{transform:scale(.99)}
+.opt i{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.4);flex:none}
+.res{display:none;gap:12px;align-content:start}
+.res.on{display:grid}
+.res .tag{display:inline-flex;height:28px;padding:0 12px;border-radius:999px;background:var(--flame);color:#fff;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;align-items:center;width:max-content}
+.res h4{margin:0;font-family:var(--display);font-size:28px;font-weight:700;line-height:1.1}
+.res p{color:#DDE0F0;font-size:15.5px}
+.res .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.res .btn-glass{height:48px}
+@media (max-width:900px){.quiz{grid-template-columns:1fr}}
+
+/* sticky feature scroller */
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,80px);align-items:start}
+.feat .sticky{position:sticky;top:12vh;height:76vh;display:grid;place-items:center}
+.feat .stage{position:relative;--w:clamp(240px,26vw,320px);width:var(--w);aspect-ratio:390/844}
+.feat .stage .device{position:absolute;inset:0;opacity:0;transform:scale(.96) translateY(10px);transition:opacity 500ms,transform 600ms cubic-bezier(.2,.8,.2,1)}
+.feat .stage .device.on{opacity:1;transform:none}
+.feat .halo{position:absolute;inset:-14% -30%;border-radius:50%;filter:blur(40px);opacity:.75;z-index:-1;transition:background 600ms}
+.steps{display:grid}
+.step{min-height:68vh;display:grid;align-content:center;gap:14px;padding:4vh 0;opacity:.35;transition:opacity 400ms}
+.step.on{opacity:1}
+.step .k{font-family:var(--display);font-size:13px;font-weight:700;color:var(--ember);letter-spacing:.02em}
+.step h3{font-size:clamp(28px,3.2vw,42px);line-height:1.05;font-weight:700}
+.step p{color:var(--ink-soft);font-size:17px;max-width:40ch}
+.step .m{display:none}
+@media (max-width:900px){.feat{grid-template-columns:1fr}.feat .sticky{display:none}.step{min-height:0;opacity:1;padding:28px 0}.step .m{display:block;--w:min(280px,80vw);margin:8px auto 0}}
+
+/* grass */
+.grass{min-height:min(88svh,860px);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;padding:clamp(64px,8vw,104px) clamp(24px,6vw,88px);color:#fff}
+.grass .bg{background-image:url(img/grass.webp);background-position:center 70%}
+.grass::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(21,27,77,.44),rgba(21,27,77,.1) 60%,rgba(21,27,77,0));z-index:-1}
+.grass h2{font-size:clamp(38px,5.2vw,70px);line-height:.98;font-weight:700;text-shadow:0 6px 40px rgba(21,27,77,.3)}
+.grass p{margin-top:18px;font-size:clamp(17px,1.35vw,19px);max-width:44ch;color:rgba(255,255,255,.93)}
+.grass .mile{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.grass .mile span{height:38px;padding:0 13px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(10px);display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:13.5px}
+.grass .mile i{width:7px;height:7px;border-radius:50%;background:var(--coral)}
+.grass-art{position:relative;justify-self:center;display:grid;place-items:center}
+.grass-art .device{--w:clamp(230px,23vw,300px);transform:rotate(-4deg)}
+.grass-art .peek{position:absolute;left:-14%;top:10%;width:clamp(140px,13vw,200px);border-radius:18px;overflow:hidden;box-shadow:var(--sh-lift);transform:rotate(-7deg);background:#fff;padding:7px}
+.grass-art .peek img{border-radius:12px}
+.grass-art .peek b{display:block;font-family:var(--display);font-size:13px;color:var(--ink);padding:7px 5px 1px}
+@media (max-width:900px){.grass{grid-template-columns:1fr;min-height:0}.grass-art{margin-top:24px}}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;margin-top:36px}
+.card{border-radius:var(--r-card);padding:26px;background:var(--ground);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;min-height:280px;transition:transform 400ms cubic-bezier(.2,.8,.2,1),box-shadow 400ms}
+.card:hover{transform:translateY(-4px);box-shadow:var(--sh-lift)}
+.card h3{font-size:clamp(22px,2vw,28px);line-height:1.1;font-weight:700}
+.card p{color:var(--ink-soft);font-size:15.5px;max-width:34ch}
+.card .shot{margin-top:auto;border-radius:18px 18px 0 0;overflow:hidden;width:min(290px,100%);height:280px;align-self:center;box-shadow:0 -10px 40px rgba(21,27,77,.14);margin-bottom:-26px}
+.card .shot img{width:100%;height:100%;object-fit:cover;object-position:top}
+.card .shot.bottom img{object-position:bottom}
+.card.dark{background:var(--ink);color:#fff}.card.dark p{color:#C9CCE0}
+.card.blush{background:var(--blush)}.card.sage{background:var(--sage)}.card.sky{background:var(--sky)}.card.butter{background:var(--butter)}
+.card.white{background:#fff;border:1px solid var(--line)}
+.c6{grid-column:span 6}.c4{grid-column:span 4}.c3{grid-column:span 3}
+.stat{min-height:0;gap:4px;padding:22px 24px}
+.stat b{font-family:var(--display);font-size:clamp(38px,3.6vw,52px);line-height:1;font-weight:700;letter-spacing:-.03em}
+.stat span{font-size:14.5px;color:var(--ink-soft)}
+.quote{font-family:var(--display);font-size:clamp(21px,2.1vw,28px);line-height:1.2;font-weight:600;letter-spacing:-.02em;max-width:22ch}
+.who{display:flex;align-items:center;gap:10px;margin-top:auto;font-size:13.5px;color:var(--ink-soft)}
+.who i{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--ember);box-shadow:var(--sh-rest)}
+.card .art{position:absolute;right:-20px;bottom:-30px;width:54%;max-width:240px;pointer-events:none}
+@media (max-width:980px){.c6,.c4,.c3{grid-column:span 6}}
+@media (max-width:640px){.c6,.c4,.c3{grid-column:span 12}}
+
+/* download block */
+.dl{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,5vw,64px);align-items:center}
+.dl .stores{justify-content:flex-start;margin-top:26px}
+.dl .checks{display:grid;gap:10px;margin-top:22px;font-size:15.5px;font-weight:600}
+.dl .checks span{display:flex;align-items:center;gap:10px}
+.dl .checks svg{color:var(--mint);flex:none}
+.dl .art{justify-self:center;width:min(100%,460px);position:relative}
+.dl .art img{width:100%}
+@media (max-width:900px){.dl{grid-template-columns:1fr}.dl .stores{justify-content:center}.dl .art{order:-1;width:min(70%,340px)}}
+
+/* faq */
+.faq{max-width:780px;margin:32px auto 0;display:grid;gap:8px}
+details{background:#fff;border-radius:18px;border:1px solid var(--line);overflow:hidden}
+details[open]{box-shadow:var(--sh-rest)}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;font-family:var(--display);font-weight:700;font-size:17.5px;min-height:60px}
+summary::-webkit-details-marker{display:none}
+summary .plus{width:32px;height:32px;border-radius:50%;background:var(--sand);display:grid;place-items:center;flex:none;transition:transform var(--t),background var(--t)}
+details[open] summary .plus{transform:rotate(45deg);background:var(--blush)}
+details .ans{padding:0 22px 20px;color:var(--ink-soft);font-size:16px;max-width:64ch}
+
+/* final */
+.final{min-height:min(86svh,800px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:clamp(80px,10vw,120px) 24px 0;overflow:hidden}
+.final .bg{background-image:url(img/sky-blush.webp)}
+.final h2{font-size:clamp(42px,6.6vw,92px);line-height:.96;font-weight:700;letter-spacing:-.04em;text-shadow:0 6px 40px rgba(21,27,77,.2);max-width:14ch}
+.final p{margin-top:18px;font-size:clamp(17px,1.45vw,20px);max-width:42ch;color:rgba(255,255,255,.95)}
+.final .stores{margin-top:28px}
+.final .gate{width:clamp(240px,30vw,400px);margin-top:26px;margin-bottom:-6%;filter:drop-shadow(0 30px 40px rgba(21,27,77,.25))}
+
+footer{padding:32px 0 44px;color:var(--ink-soft);font-size:14px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px;align-items:center}
+.foot ul{display:flex;gap:18px;list-style:none;margin:0;padding:0}
+.foot a{text-decoration:none;font-weight:600;color:var(--ink)}
+.foot .crisis{width:100%;max-width:72ch}
+
+/* reveal */
+.r{transition:opacity 800ms cubic-bezier(.2,.8,.2,1),filter 800ms cubic-bezier(.2,.8,.2,1),transform 800ms cubic-bezier(.2,.8,.2,1)}
+.r.pre{opacity:.4;filter:blur(12px);transform:translateY(28px)}
+.r.in{opacity:1;filter:blur(0);transform:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .r.pre{opacity:1;filter:none;transform:none}
+  .state{height:auto}.state .pin{height:auto;position:static;padding:80px 24px}.state .st{position:static;opacity:1;filter:none;transform:none;margin:0 auto 32px}
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="nav-pill">
+    <a class="brand" href="#top" aria-label="Fallow"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20v-8M8 20h8M12 14.5c-4 0-6.5-2-6.5-6 4 0 6.5 2 6.5 6zM12 11.5c0-4 2.5-6 6.5-6 0 4-2.5 6-6.5 6z"/></svg></span>Fallow</a>
+    <nav aria-label="Sections"><ul class="links">
+      <li><a href="#why">Why it hurts</a></li><li><a href="#inside">What’s inside</a></li><li><a href="#garden">Garden</a></li><li><a href="#faq">FAQ</a></li>
+    </ul></nav>
+    <a class="btn btn-ink" href="#download">Download for free</a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="frame hero" aria-labelledby="h1">
+  <div class="bg" data-px=".18" aria-hidden="true"></div>
+  <span class="pre"><i><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></i>The breakup recovery app</span>
+  <h1 id="h1">Get over your ex in 90 days.</h1>
+  <p>A no-contact tracker that grows a garden. A pause button for the moment you want to text them. A 90-day plan built around why this one hit so hard. And someone to talk to at 2am.</p>
+  <div class="stores">
+    <a class="store" href="#download" aria-label="Download on the App Store"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.64c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.58-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84 1.57 0 2.01.84 3.39.81 1.4-.03 2.29-1.27 3.14-2.52.99-1.45 1.4-2.85 1.42-2.92-.03-.01-2.72-1.04-2.74-4.15zM13.8 5c.72-.87 1.2-2.08 1.07-3.29-1.03.04-2.29.69-3.03 1.56-.66.77-1.25 2-1.09 3.18 1.15.09 2.33-.58 3.05-1.45z"/></svg><span><small>Download on the</small><b>App Store</b></span></a>
+    <a class="store" href="#download" aria-label="Get it on Google Play"><svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true"><path d="M1.2 1.1 13.8 13 1.2 24.9c-.4-.3-.7-.8-.7-1.5V2.6c0-.7.3-1.2.7-1.5z" fill="#4FC3F7"/><path d="M17.6 9.2 13.8 13 1.2 1.1c.5-.3 1.2-.3 1.9.1z" fill="#8BC34A"/><path d="M17.6 16.8 3.1 24.8c-.7.4-1.4.4-1.9.1L13.8 13z" fill="#F44336"/><path d="M22.5 11.6c1 .6 1 1.9 0 2.5l-4.9 2.7-3.8-3.8 3.8-3.8z" fill="#FFC107"/></svg><span><small>GET IT ON</small><b>Google Play</b></span></a>
+  </div>
+  <div class="fine">Free to download · 3 days of everything free</div>
+  <div class="hero-devices" data-px=".06" aria-hidden="true">
+    <div class="device d1"><img src="screens/Home.webp" alt="" width="780" height="1688" fetchpriority="high"></div>
+    <div class="device d2"><img src="screens/UrgePause.webp" alt="" width="780" height="1688" fetchpriority="high"></div>
+  </div>
+</section>
+
+<!-- WHAT IT IS -->
+<section class="band" aria-labelledby="what-h">
+  <div class="wrap">
+    <div class="head r"><h2 class="h2" id="what-h">Four things. That’s the whole app.</h2><p class="lead">No feed, no streak shaming, no 40 features. Fallow does the four things that get a person through the 90 days after a breakup.</p></div>
+    <div class="what r">
+      <div><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20v-8M8 20h8M12 14.5c-4 0-6.5-2-6.5-6 4 0 6.5 2 6.5 6zM12 11.5c0-4 2.5-6 6.5-6 0 4-2.5 6-6.5 6z"/></svg></i><b>No-contact tracker</b><span>Check in once a day. Every day you hold, your garden grows. A slip restarts the run, never the garden.</span></div>
+      <div><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5h-5L8 19.5V16h-.5A2.5 2.5 0 0 1 5 13.5v-7A2.5 2.5 0 0 1 7.5 4z"/></svg></i><b>The pause</b><span>About to text them? One tap, 60 seconds, then write the message here instead of to them.</span></div>
+      <div><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h9a1.5 1.5 0 0 1 1.5 1.5V20H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM6 18a2 2 0 0 1 2-2h10.5M10 8.5h5"/></svg></i><b>90-day plan</b><span>Twenty questions about what happened build your plan. Ten minutes a day: one step, one evening check-in.</span></div>
+      <div><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14.5A8 8 0 0 1 9.5 5a8 8 0 1 0 9.5 9.5z"/></svg></i><b>Someone at 2am</b><span>Talk to Fallow any hour. It remembers your journal and talks like a steady friend, not a cheerleader.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY IT HURTS: pinned statements -->
+<section class="state" id="why" aria-label="Why breakups hurt this much">
+  <div class="pin">
+    <div class="glow" aria-hidden="true"></div>
+    <img class="woman" src="img/woman-cup.webp" alt="" loading="lazy">
+    <p class="st on" data-i="0">A breakup is not one loss. It is losing them, the future you planned, and <em>the version of you</em> that existed with them.</p>
+    <p class="st" data-i="1">So you check their stories. You draft the text. You read old messages at 2am. Not because you are weak. Because your nervous system is looking for <em>the person it learned to feel safe with.</em></p>
+    <p class="st" data-i="2">The way you love is not a character flaw. It was learned. And anything learned can be <em>unlearned, one day at a time.</em></p>
+    <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+  </div>
+</section>
+
+<!-- ATTACHMENT -->
+<section class="band" aria-labelledby="att-h">
+  <div class="wrap">
+    <div class="head r"><h2 class="h2" id="att-h">Why this one hit so hard.</h2><p class="lead">Breakups land differently depending on how you learned to attach. Fallow asks about yours during onboarding and builds the 90 days around it.</p></div>
+    <div class="styles r">
+      <article class="style sage"><span class="n">01</span><h3>Secure</h3><p>You can ask for help, sit with space, and handle conflict without it feeling like the end.</p></article>
+      <article class="style blush"><span class="n">02</span><h3>Anxious</h3><p>Silence feels like danger. You need reassurance, you re-read texts, and the urge to reach out is loudest at night.</p></article>
+      <article class="style sky"><span class="n">03</span><h3>Avoidant</h3><p>You go quiet, keep busy, and tell yourself you’re fine. The grief shows up late, and all at once.</p></article>
+      <article class="style butter"><span class="n">04</span><h3>Disorganized</h3><p>You want them close and you want to run. Both at the same time, often in the same hour.</p></article>
+    </div>
+
+    <div class="quiz r" id="quiz">
+      <img class="art" src="img/woman-chair.webp" alt="" loading="lazy">
+      <div>
+        <h3>Which one are you? Three questions.</h3>
+        <p class="sub">No sign-up. Nothing saved. Just a first look at the pattern Fallow would build your plan around.</p>
+        <div class="prog" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+      </div>
+      <div class="qbox" aria-live="polite">
+        <div id="qa">
+          <p class="q" id="qtext"></p>
+          <div class="opts" id="qopts" style="margin-top:14px"></div>
+        </div>
+        <div class="res" id="qres">
+          <span class="tag" id="rtag"></span>
+          <h4 id="rtitle"></h4>
+          <p id="rbody"></p>
+          <div class="row"><a class="btn btn-ember" href="#download">Build my 90 days</a><button class="btn btn-glass" type="button" id="qagain">Start over</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSIDE: sticky scroller -->
+<section class="band cream" id="inside" aria-labelledby="inside-h">
+  <div class="wrap">
+    <div class="head r" style="margin-bottom:8px"><h2 class="h2" id="inside-h">What a day inside looks like.</h2></div>
+    <div class="feat">
+      <div class="steps" id="steps">
+        <div class="step on" data-shot="0" data-halo="#FFD9D4">
+          <span class="k">Morning</span><h3>Day 12. One step, ten minutes.</h3><p>Your plan is built from twenty questions about what happened and how you’re doing. Today’s step is one card, with a start button and nothing else to decide.</p>
+          <div class="device m"><img src="screens/Home.webp" alt="Home screen on day 12" loading="lazy"></div>
+        </div>
+        <div class="step" data-shot="1" data-halo="#F7BFB6">
+          <span class="k">4:40pm, their name on the screen</span><h3>About to text them? Tap first.</h3><p>Phone down for 60 seconds. Breathe with the ring. The urge peaks, then it drops, and you only have to outlast the peak.</p>
+          <div class="device m"><img src="screens/UrgePause.webp" alt="The pause screen" loading="lazy"></div>
+        </div>
+        <div class="step" data-shot="2" data-halo="#D5E2D3">
+          <span class="k">4:44pm</span><h3>You didn’t send it.</h3><p>Write the text here instead. It stays in your garden, they never see it, and the app tells you plainly: that was the whole skill.</p>
+          <div class="device m"><img src="screens/UrgeWin.webp" alt="You didn't send it screen" loading="lazy"></div>
+        </div>
+        <div class="step" data-shot="3" data-halo="#D9E9F7">
+          <span class="k">Evening</span><h3>Fallow writes back.</h3><p>Journal in plain words. Fallow reads what you wrote, notices the pattern, and asks the next question instead of handing you a quote.</p>
+          <div class="device m"><img src="screens/JournalReply.webp" alt="Journal with Fallow replying" loading="lazy"></div>
+        </div>
+        <div class="step" data-shot="4" data-halo="#C9CCE0">
+          <span class="k">2:14am</span><h3>Someone is up.</h3><p>Chat or call, any hour. It remembers that nights after their stories are the worst for you, and it never says “you’ve got this”.</p>
+          <div class="device m"><img src="screens/Chat.webp" alt="Chat with Fallow" loading="lazy"></div>
+        </div>
+      </div>
+      <div class="sticky" aria-hidden="true">
+        <div class="stage">
+          <div class="halo" id="halo" style="background:#FFD9D4"></div>
+          <div class="device on"><img src="screens/Home.webp" alt="" loading="lazy"></div>
+          <div class="device"><img src="screens/UrgePause.webp" alt="" loading="lazy"></div>
+          <div class="device"><img src="screens/UrgeWin.webp" alt="" loading="lazy"></div>
+          <div class="device"><img src="screens/JournalReply.webp" alt="" loading="lazy"></div>
+          <div class="device"><img src="screens/Chat.webp" alt="" loading="lazy"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GARDEN -->
+<section class="frame grass" id="garden" aria-labelledby="garden-h">
+  <div class="bg" data-px=".14" aria-hidden="true"></div>
+  <div class="r">
+    <h2 id="garden-h">Every day you don’t reach out, something grows.</h2>
+    <p>Your no-contact run is a garden, not a streak counter. Check in once a day and watch it fill in. If you slip, the run restarts and the garden stays exactly as it is.</p>
+    <div class="mile"><span><i></i>Day 7 · First sprout</span><span><i></i>Day 21 · Leaves</span><span><i></i>Day 45 · A bud</span><span><i></i>Day 90 · In bloom</span></div>
+  </div>
+  <div class="grass-art r">
+    <div class="device"><img src="screens/Garden.webp" alt="Garden screen, day 12 of no contact" loading="lazy"></div>
+    <div class="peek" aria-label="Your garden at day 90"><img src="img/garden90.webp" alt="" loading="lazy"><b>Day 90</b></div>
+  </div>
+</section>
+
+<!-- SLIP + VOICE -->
+<section class="band" aria-labelledby="slip-h">
+  <div class="wrap">
+    <div class="head r"><h2 class="h2" id="slip-h">If you text them, nothing is taken away.</h2><p class="lead">Most apps punish a slip with a zero. Fallow says it plainly, restarts the run, keeps everything you grew, and asks one question: what do you want to do with the next hour?</p></div>
+    <div class="bento">
+      <article class="card blush c6 r"><h3>You talked. That happens.</h3><p>It asks what set it off, keeps your 12 days grown, and starts a fresh run. No lecture.</p><div class="shot"><img src="screens/Slip.webp" alt="The slip screen" loading="lazy"></div></article>
+      <article class="card dark c6 r"><h3>It’s 2am. Fallow is up.</h3><p>Not a therapist, not a chatbot that cheers. It remembers your journal and talks like a person.</p><div class="shot bottom"><img src="screens/Chat.webp" alt="Chat with Fallow" loading="lazy"></div></article>
+      <article class="card white stat c3 r"><b>90</b><span>days, one small step a day</span></article>
+      <article class="card white stat c3 r"><b>60s</b><span>pause before any text</span></article>
+      <article class="card white stat c3 r"><b>20</b><span>questions build your plan</span></article>
+      <article class="card white stat c3 r"><b>0</b><span>exclamation marks, ever</span></article>
+      <article class="card sage c4 r"><p class="quote">“You can still text after this. Just not yet.”</p><div class="who"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20v-8M12 14.5c-4 0-6.5-2-6.5-6 4 0 6.5 2 6.5 6zM12 11.5c0-4 2.5-6 6.5-6 0 4-2.5 6-6.5 6z"/></svg></i>What the pause says</div></article>
+      <article class="card sky c4 r"><p class="quote">“Being left hits differently. I will keep that in mind.”</p><div class="who"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20v-8M12 14.5c-4 0-6.5-2-6.5-6 4 0 6.5 2 6.5 6zM12 11.5c0-4 2.5-6 6.5-6 0 4-2.5 6-6.5 6z"/></svg></i>Fallow, during onboarding</div></article>
+      <article class="card butter c4 r"><p class="quote">“The urge peaks, then it drops. You only have to outlast the peak.”</p><div class="who"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20v-8M12 14.5c-4 0-6.5-2-6.5-6 4 0 6.5 2 6.5 6zM12 11.5c0-4 2.5-6 6.5-6 0 4-2.5 6-6.5 6z"/></svg></i>Fallow, at the ring</div><img class="art" src="img/woman-repot.webp" alt="" loading="lazy"></article>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section class="band sand" id="download" aria-labelledby="dl-h">
+  <div class="wrap dl">
+    <div class="r">
+      <h2 class="h2" id="dl-h">Free to download. Day 1 starts tonight.</h2>
+      <p class="lead" style="margin-top:16px">Answer twenty questions, plant your sprout, and your 90 days are ready in about four minutes. Everything is free for the first 3 days.</p>
+      <div class="stores">
+        <a class="store" href="#" aria-label="Download on the App Store"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.64c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.58-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84 1.57 0 2.01.84 3.39.81 1.4-.03 2.29-1.27 3.14-2.52.99-1.45 1.4-2.85 1.42-2.92-.03-.01-2.72-1.04-2.74-4.15zM13.8 5c.72-.87 1.2-2.08 1.07-3.29-1.03.04-2.29.69-3.03 1.56-.66.77-1.25 2-1.09 3.18 1.15.09 2.33-.58 3.05-1.45z"/></svg><span><small>Download on the</small><b>App Store</b></span></a>
+        <a class="store" href="#" aria-label="Get it on Google Play"><svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true"><path d="M1.2 1.1 13.8 13 1.2 24.9c-.4-.3-.7-.8-.7-1.5V2.6c0-.7.3-1.2.7-1.5z" fill="#4FC3F7"/><path d="M17.6 9.2 13.8 13 1.2 1.1c.5-.3 1.2-.3 1.9.1z" fill="#8BC34A"/><path d="M17.6 16.8 3.1 24.8c-.7.4-1.4.4-1.9.1L13.8 13z" fill="#F44336"/><path d="M22.5 11.6c1 .6 1 1.9 0 2.5l-4.9 2.7-3.8-3.8 3.8-3.8z" fill="#FFC107"/></svg><span><small>GET IT ON</small><b>Google Play</b></span></a>
+      </div>
+      <div class="checks">
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>Free to download, no card to start</span>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>Your journal stays yours. Export or delete any time</span>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>Lock-screen widget puts the pause one tap away</span>
+      </div>
+    </div>
+    <div class="art r"><img src="img/woman-water.webp" alt="" loading="lazy"></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="band" id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <div class="head center r"><h2 class="h2" id="faq-h">Before you start.</h2></div>
+    <div class="faq r">
+      <details><summary>Is Fallow therapy?<span class="plus"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="ans">No. Fallow is a structured 90-day program and a companion. It works alongside therapy and will tell you plainly when something is bigger than an app. A crisis line is one tap away in Help and safety.</p></details>
+      <details><summary>What if I’m still in contact with them?<span class="plus"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="ans">Co-parenting, shared lease, same office: there is a low-contact mode. You set the rules for what counts, and the garden tracks those instead of total silence.</p></details>
+      <details><summary>What happens to my garden if I text them?<span class="plus"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="ans">The run restarts at day 1. The garden, your journal, your letters and your plan all stay. Nothing is deleted and nobody scolds you.</p></details>
+      <details><summary>Who can see what I write?<span class="plus"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="ans">You. Entries are tied to your account and never shared. You choose in Settings which AI providers can process the conversation with Fallow, and you can export or delete everything.</p></details>
+      <details><summary>Is it free?<span class="plus"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="ans">Free to download, and everything is unlocked for the first 3 days. After that you choose a plan inside the app, and we remind you 24 hours before anything is billed.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section class="frame final" aria-labelledby="final-h">
+  <div class="bg" data-px=".16" aria-hidden="true"></div>
+  <h2 id="final-h" class="r">A field left to rest grows back.</h2>
+  <p class="r">That is what fallow means. Put the phone down for 90 days and see what comes up.</p>
+  <div class="stores r">
+    <a class="store light" href="#download" aria-label="Download on the App Store"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.64c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.58-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84 1.57 0 2.01.84 3.39.81 1.4-.03 2.29-1.27 3.14-2.52.99-1.45 1.4-2.85 1.42-2.92-.03-.01-2.72-1.04-2.74-4.15zM13.8 5c.72-.87 1.2-2.08 1.07-3.29-1.03.04-2.29.69-3.03 1.56-.66.77-1.25 2-1.09 3.18 1.15.09 2.33-.58 3.05-1.45z"/></svg><span><small>Download on the</small><b>App Store</b></span></a>
+    <a class="store light" href="#download" aria-label="Get it on Google Play"><svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true"><path d="M1.2 1.1 13.8 13 1.2 24.9c-.4-.3-.7-.8-.7-1.5V2.6c0-.7.3-1.2.7-1.5z" fill="#4FC3F7"/><path d="M17.6 9.2 13.8 13 1.2 1.1c.5-.3 1.2-.3 1.9.1z" fill="#8BC34A"/><path d="M17.6 16.8 3.1 24.8c-.7.4-1.4.4-1.9.1L13.8 13z" fill="#F44336"/><path d="M22.5 11.6c1 .6 1 1.9 0 2.5l-4.9 2.7-3.8-3.8 3.8-3.8z" fill="#FFC107"/></svg><span><small>GET IT ON</small><b>Google Play</b></span></a>
+  </div>
+  <img class="gate r" src="img/woman-gate.webp" alt="" loading="lazy">
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="#top"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20v-8M8 20h8M12 14.5c-4 0-6.5-2-6.5-6 4 0 6.5 2 6.5 6zM12 11.5c0-4 2.5-6 6.5-6 0 4-2.5 6-6.5 6z"/></svg></span>Fallow</a>
+    <ul><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li><li><a href="#">Help and safety</a></li><li><a href="#">Contact</a></li></ul>
+    <p class="crisis">Fallow is not therapy or medical care. If you are in danger or thinking about hurting yourself, contact your local emergency number or a crisis line now.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var nav=document.getElementById('nav');
+  var px=[].slice.call(document.querySelectorAll('[data-px]'));
+  var state=document.querySelector('.state'), sts=[].slice.call(document.querySelectorAll('.state .st')), sdots=[].slice.call(document.querySelectorAll('.state .dots i'));
+  var tick=false;
+  function onScroll(){
+    if(tick) return; tick=true;
+    requestAnimationFrame(function(){
+      var y=scrollY||0;
+      nav.classList.toggle('scrolled',y>40);
+      if(!reduce){
+        px.forEach(function(el){
+          var r=el.parentElement.getBoundingClientRect();
+          if(r.bottom<-100||r.top>innerHeight+100) return;
+          var p=parseFloat(el.getAttribute('data-px'))||.1;
+          var base=el.classList.contains('bg')?'scale(1.1) ':'';
+          var extra=el.classList.contains('hero-devices')?'translateX(-50%) ':'';
+          el.style.transform=extra+base+'translateY('+((-r.top)*p)+'px)';
+        });
+        /* pinned statements */
+        var sr=state.getBoundingClientRect();
+        var total=sr.height-innerHeight;
+        if(total>0){
+          var prog=Math.max(0,Math.min(1,(-sr.top)/total));
+          var idx=Math.min(sts.length-1,Math.floor(prog*sts.length));
+          sts.forEach(function(s,i){ s.classList.toggle('on',i===idx); });
+          sdots.forEach(function(d,i){ d.classList.toggle('on',i===idx); });
+        }
+      }
+      tick=false;
+    });
+  }
+  addEventListener('scroll',onScroll,{passive:true}); addEventListener('resize',onScroll); onScroll();
+
+  /* reveal */
+  var rs=[].slice.call(document.querySelectorAll('.r'));
+  if('IntersectionObserver' in window && !reduce){
+    rs.forEach(function(el){ if(el.getBoundingClientRect().top>innerHeight*.92) el.classList.add('pre'); });
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.remove('pre'); e.target.classList.add('in'); io.unobserve(e.target);} }); },{rootMargin:'0px 0px -8% 0px',threshold:.05});
+    rs.forEach(function(el){ io.observe(el); });
+  }
+
+  /* sticky feature scroller */
+  var steps=[].slice.call(document.querySelectorAll('#steps .step')), shots=[].slice.call(document.querySelectorAll('.stage .device')), halo=document.getElementById('halo');
+  if('IntersectionObserver' in window){
+    var so=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){
+        var i=parseInt(e.target.getAttribute('data-shot'),10);
+        steps.forEach(function(s,j){ s.classList.toggle('on',j===i); });
+        shots.forEach(function(s,j){ s.classList.toggle('on',j===i); });
+        halo.style.background=e.target.getAttribute('data-halo');
+      }});
+    },{rootMargin:'-45% 0px -45% 0px',threshold:0});
+    steps.forEach(function(s){ so.observe(s); });
+  }
+
+  /* quiz */
+  var Q=[
+    {q:'It’s 11pm and they haven’t replied. What happens in you?',o:[
+      ['They’re probably busy. I’ll hear back tomorrow.','S'],
+      ['I re-read my last message four times and start drafting another.','A'],
+      ['I put the phone face down and go do something else. I’m fine.','V'],
+      ['I want to call them and I want to block them. Same minute.','D']]},
+    {q:'After the breakup, your first week looked like:',o:[
+      ['Sad, talked to friends, slept badly, kept going.','S'],
+      ['Checking their stories, replaying it, almost texting every night.','A'],
+      ['Gym, work, plans every night. Then it hit me on a Tuesday.','V'],
+      ['Begging one day, ice cold the next, angry at both versions of me.','D']]},
+    {q:'When someone gets close, the honest feeling is:',o:[
+      ['Good. Steady.','S'],
+      ['Relief, then fear they’ll leave.','A'],
+      ['A quiet urge to make space.','V'],
+      ['Pull in, push away, repeat.','D']]}];
+  var R={
+    S:{tag:'Mostly secure',t:'You attach steadily. This one still hurt.',b:'Secure people grieve too, just without the spiral. Fallow’s plan for you is lighter on the urge work and heavier on the rebuild: who you are on your own, what you actually want next.'},
+    A:{tag:'Leans anxious',t:'Silence feels like danger. That is the pattern.',b:'The urge to reach out is loudest at night for a reason: your nervous system is trying to close a loop. Fallow builds your 90 days around the pause, nighttime check-ins, and journals for the loud thought.'},
+    V:{tag:'Leans avoidant',t:'You go quiet. The grief shows up late.',b:'Staying busy works until it doesn’t. Fallow’s plan for you front-loads the writing: letters you never send, and short daily steps that let it out a little at a time instead of all at once.'},
+    D:{tag:'Leans disorganized',t:'You want them close and you want to run.',b:'Both are true, often in the same hour. Fallow maps the loop with you (the trigger, the thought, the urge) and gives you one thing to press when it starts, instead of twenty things to think.'}};
+  var qi=0, score={S:0,A:0,V:0,D:0};
+  var qtext=document.getElementById('qtext'), qopts=document.getElementById('qopts'), qa=document.getElementById('qa'), qres=document.getElementById('qres'), prog=[].slice.call(document.querySelectorAll('.quiz .prog i'));
+  function render(){
+    prog.forEach(function(p,i){ p.classList.toggle('on',i<=qi); });
+    qtext.textContent=Q[qi].q; qopts.innerHTML='';
+    Q[qi].o.forEach(function(o){
+      var b=document.createElement('button'); b.type='button'; b.className='opt'; b.innerHTML='<i></i><span>'+o[0]+'</span>';
+      b.addEventListener('click',function(){ score[o[1]]++; qi++; if(qi<Q.length){ render(); } else { finish(); } });
+      qopts.appendChild(b);
+    });
+  }
+  function finish(){
+    var best='A', m=-1; ['A','V','D','S'].forEach(function(k){ if(score[k]>m){m=score[k];best=k;} });
+    var r=R[best];
+    document.getElementById('rtag').textContent=r.tag; document.getElementById('rtitle').textContent=r.t; document.getElementById('rbody').textContent=r.b;
+    qa.style.display='none'; qres.classList.add('on');
+  }
+  document.getElementById('qagain').addEventListener('click',function(){ qi=0; score={S:0,A:0,V:0,D:0}; qres.classList.remove('on'); qa.style.display=''; render(); });
+  render();
+
+  /* faq: one open */
+  var ds=[].slice.call(document.querySelectorAll('.faq details'));
+  ds.forEach(function(d){ d.addEventListener('toggle',function(){ if(d.open) ds.forEach(function(o){ if(o!==d) o.open=false; }); }); });
+})();
+</script>
+</body>
+</html>
